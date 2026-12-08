@@ -1,0 +1,37 @@
+{
+  "common_start": "2017-12-01",
+  "earliest_start": "2017-10-17",
+  "missing_at_earliest": [
+    "SPY",
+    "KBE",
+    "LQD",
+    "EWY",
+    "GLD",
+    "SLV",
+    "USO",
+    "DBA",
+    "GSG",
+    "AUDUSD=X",
+    "TLT",
+    "EWJ"
+  ],
+  "start_equity_l1_common": 1007566.807544836,
+  "start_equity_l2_common": 988704.8503591209,
+  "end_equity_l1_common": 1354663.1802997005,
+  "end_equity_l2_common": 1110236.5393067915,
+  "unit_risk_pct": 0.01,
+  "hold_bars": 10,
+  "net_scale": null,
+  "regime": true,
+  "cta_stop_block_same_dir": true,
+  "stop_mode": "chandelier",
+  "stop_trigger": "intrabar",
+  "chandelier_lookback": 22,
+  "later_vs_first_common": {
+    "unit1": 101342.98372805487,
+    "later": 20456.556613175584,
+    "later_more": false,
+    "pyramid_trades": 381,
+    "pyramid_later_more": 53
+  }
+}

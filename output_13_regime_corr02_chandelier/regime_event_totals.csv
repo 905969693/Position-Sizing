@@ -1,0 +1,9 @@
+layer,类型,lot次数,标的日数
+1,regime平多,64,64
+1,regime平空,6,6
+1,regime拦开仓,223,223
+1,regime拦加仓,0,0
+2,regime平多,15,8
+2,regime平空,1,1
+2,regime拦开仓,87,87
+2,regime拦加仓,4,4

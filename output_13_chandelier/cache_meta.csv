@@ -1,0 +1,14 @@
+标的,分组,缓存文件,缓存区间,日线起始,日线结束,日线根数,可交易起始,可交易根数,保存的long_only,覆盖后long_only,共同样本时是否已就绪
+SPY,股票,/Users/yanyunfeng/文稿/tradingview/cache/SPY_10y.csv,10y,2016-10-27,2026-11-30,2536,2017-10-27,2284,True,True,True
+KBE,股票,/Users/yanyunfeng/文稿/tradingview/cache/KBE_10y.csv,10y,2016-10-27,2026-11-30,2536,2017-10-27,2284,False,True,True
+LQD,股票,/Users/yanyunfeng/文稿/tradingview/cache/LQD_10y.csv,10y,2016-11-21,2026-11-30,2519,2017-11-21,2267,True,True,True
+EWY,股票,/Users/yanyunfeng/文稿/tradingview/cache/EWY_10y.csv,10y,2016-10-26,2026-11-30,2537,2017-10-26,2285,True,True,True
+GLD,商品,/Users/yanyunfeng/文稿/tradingview/cache/GLD_10y.csv,10y,2016-10-26,2026-11-30,2537,2017-10-26,2285,True,False,True
+SLV,商品,/Users/yanyunfeng/文稿/tradingview/cache/SLV_10y.csv,10y,2016-10-26,2026-11-30,2537,2017-10-26,2285,True,False,True
+USO,商品,/Users/yanyunfeng/文稿/tradingview/cache/USO_10y.csv,10y,2016-10-27,2026-11-30,2536,2017-10-27,2284,True,False,True
+DBA,商品,/Users/yanyunfeng/文稿/tradingview/cache/DBA_10y.csv,10y,2016-10-27,2026-11-30,2536,2017-10-27,2284,False,False,True
+GSG,商品,/Users/yanyunfeng/文稿/tradingview/cache/GSG_10y.csv,10y,2016-10-27,2026-11-30,2536,2017-10-27,2284,True,False,True
+USDJPY=X,外汇,/Users/yanyunfeng/文稿/tradingview/cache/USDJPY_X_10y.csv,10y,2016-10-27,2026-11-30,2626,2017-10-17,2374,,,True
+AUDUSD=X,外汇,/Users/yanyunfeng/文稿/tradingview/cache/AUDUSD_X_max.csv,max,2016-10-31,2026-11-01,2603,2017-10-19,2351,,,True
+TLT,股票,/Users/yanyunfeng/文稿/tradingview/cache/TLT_10y.csv,10y,2016-10-26,2026-11-30,2537,2017-10-26,2285,True,True,True
+EWJ,股票,/Users/yanyunfeng/文稿/tradingview/cache/EWJ_10y.csv,10y,2016-12-01,2026-11-30,2512,2017-12-01,2260,True,True,True

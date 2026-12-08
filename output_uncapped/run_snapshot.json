@@ -1,0 +1,29 @@
+{
+  "common_start": "2008-01-07",
+  "earliest_start": "1994-01-27",
+  "missing_at_earliest": [
+    "KBE",
+    "LQD",
+    "EWY",
+    "GLD",
+    "SLV",
+    "USO",
+    "DBA",
+    "GSG",
+    "USDJPY=X",
+    "AUDUSD=X"
+  ],
+  "start_equity_l1_common": 1195926.0072064903,
+  "start_equity_l2_common": 1662359.2517083576,
+  "end_equity_l1_common": 2234242.1993995286,
+  "end_equity_l2_common": 9281347.482239438,
+  "unit_risk_pct": 0.01,
+  "hold_bars": 10,
+  "later_vs_first_common": {
+    "unit1": 2366564.84566068,
+    "later": 5335663.88043303,
+    "later_more": true,
+    "pyramid_trades": 1275,
+    "pyramid_later_more": 207
+  }
+}

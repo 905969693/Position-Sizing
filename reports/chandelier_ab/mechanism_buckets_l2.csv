@@ -1,0 +1,15 @@
+bucket,累计美元盈亏,笔数,arm
+CTA,-2181309.6092225444,2183,L2_未加_baseline
+背离,5784163.864736817,728,L2_未加_baseline
+其他,118111.5539227579,12,L2_未加_baseline
+CTA,51483.03461983724,1850,L2_未加_chandelier
+背离,66861.77674594155,295,L2_未加_chandelier
+其他,0.0,1,L2_未加_chandelier
+CTA,-2754228.386316282,2120,L2_corr02_baseline
+背离,5531448.208727726,699,L2_corr02_baseline
+regime,1281146.2136781334,115,L2_corr02_baseline
+其他,122860.41125060033,12,L2_corr02_baseline
+CTA,44276.62699552807,1818,L2_corr02_chandelier
+背离,67240.38240150161,293,L2_corr02_chandelier
+regime,10282.530944200753,16,L2_corr02_chandelier
+其他,0.0,1,L2_corr02_chandelier

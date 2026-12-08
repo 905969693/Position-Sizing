@@ -1,0 +1,14 @@
+标的,分组,保存的long_only,覆盖后long_only,preset_pivot_order,preset_min_count,preset_dedup_bars,preset_trend_on,preset_adx_th,preset_ma_n,preset_mode,preset_summary,样本内底/多确认,样本内顶/空确认,全样本底/多确认,全样本顶/空确认
+SPY,股票,True,True,4.0,3.0,10.0,aligned,,200.0,aligned,顺势、ADX 关、MA200、pivot 4、共振 3、去重 10、只做多,5,0,33,0
+KBE,股票,False,True,6.0,4.0,10.0,counter,,100.0,counter,逆势、ADX 关、MA100、pivot 6、共振 4、去重 10,11,0,30,0
+LQD,股票,True,True,4.0,4.0,10.0,counter,25.0,100.0,counter,逆势、ADX>25、MA100、pivot 4、共振 4、去重 10、只做多,20,0,40,0
+EWY,股票,False,True,4.0,3.0,10.0,off,,200.0,off,滤波关、pivot 4、共振 3、去重 10,25,0,79,0
+GLD,商品,True,False,3.0,3.0,10.0,counter,,200.0,counter,逆势、ADX 关、MA200、pivot 3、共振 3、去重 10、只做多,11,31,39,77
+SLV,商品,True,False,6.0,3.0,10.0,counter,,100.0,counter,逆势、ADX 关、MA100、pivot 6、共振 3、去重 10、只做多,12,15,32,35
+USO,商品,True,False,3.0,6.0,10.0,aligned,25.0,100.0,aligned,顺势、ADX>25、MA100、pivot 3、共振 6、去重 10、只做多,2,5,7,13
+DBA,商品,True,False,6.0,5.0,10.0,off,,200.0,off,滤波关、pivot 6、共振 5、去重 10、只做多,7,17,26,25
+GSG,商品,False,False,6.0,6.0,10.0,counter,,200.0,counter,逆势、ADX 关、MA200、pivot 6、共振 6、去重 10,2,10,9,20
+USDJPY=X,外汇,,,,,,,,,,,0,0,0,0
+AUDUSD=X,外汇,,,,,,,,,,,0,0,0,0
+TLT,股票,True,True,3.0,5.0,10.0,aligned,25.0,100.0,aligned,顺势、ADX>25、MA100、pivot 3、共振 5、去重 10、只做多,10,0,13,0
+EWJ,股票,True,True,3.0,3.0,10.0,counter,,200.0,counter,逆势、ADX 关、MA200、pivot 3、共振 3、去重 10、只做多,12,0,13,0

@@ -1,0 +1,5 @@
+资产,冻结规则源,源起始,源结束,本地缓存,本地起始,本地结束,说明
+SPY,/workspace/dual-momentum/cache/SPY_max.csv,1993-01-29,2026-11-30,/workspace/cta-div-n-units/cache_regime/SPY_max.csv,1993-01-29,2026-11-30,冻结规则源的本地副本；源本身已到 2026-11-30。正式计算的历史段用 prices_aligned.csv（2026-10-22/26/27 与当前 dual-momentum 缓存有差异）
+TLT,/workspace/ratio-momentum/cache/TLT_max.csv,2002-07-30,2026-11-13,/workspace/cta-div-n-units/cache_regime/TLT_max.csv,2002-07-30,2026-11-30,冻结规则源的本地副本；2026-11-13 之后用 yfinance TLT 续上
+GLD,/workspace/ratio-momentum/cache/GLD_max.csv,2004-11-18,2026-11-13,/workspace/cta-div-n-units/cache_regime/GLD_max.csv,2004-11-18,2026-11-30,冻结规则源的本地副本；2026-11-13 之后用 tradingview-like/GLD_max.csv 续上（重叠段收盘价差为 0）
+DXY,/workspace/cross-asset-corr-dxy-check/cache/DXY_max.csv,1971-01-04,2026-11-18,/workspace/cta-div-n-units/cache_regime/DXY_max.csv,1971-01-04,2026-12-01,冻结规则源的本地副本；2026-11-18 之后用 yfinance DX-Y.NYB 续上

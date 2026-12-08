@@ -1,0 +1,4 @@
+arm,study_dir,closed_CTA止损,closed_CTA开仓,closed_CTA换向开仓,closed_CTA方向变化,closed_背离持有期止损,closed_背离到期,closed_背离覆盖,opened_CTA开仓,opened_CTA换向开仓,opened_背离开仓,opened_加仓
+L2_未加,/Users/yanyunfeng/文稿/Position sizing/output_13,911,0,0,1272,106,367,255,1088,22,195,1486
+L2_corr02,/Users/yanyunfeng/文稿/Position sizing/output_13_regime_corr02,898,0,0,1222,102,360,237,1120,22,197,1477
+L2_corr02_cta_reenter,/Users/yanyunfeng/文稿/Position sizing/output_13_regime_corr02_cta_reenter,1285,0,0,1483,110,336,339,1461,24,201,1892

@@ -1,0 +1,14 @@
+标的,分组,预设来源,pivot_order,min_count,dedup_bars,ma_n,adx_th,mode,保存的long_only,覆盖后long_only,summary
+SPY,股票,fixed_presets.json,6,5,10,100,,counter,True,True,逆势、ADX 关、MA100、pivot 6、共振 5、去重 10、只做多
+KBE,股票,KBE_PRESET,6,4,10,100,,counter,False,True,逆势、ADX 关、MA100、pivot 6、共振 4、去重 10
+LQD,股票,fixed_presets.json,4,4,10,100,25,counter,True,True,逆势、ADX>25、MA100、pivot 4、共振 4、去重 10、只做多
+EWY,股票,fixed_presets.json,4,3,10,200,25,aligned,True,True,顺势、ADX>25、MA200、pivot 4、共振 3、去重 10、只做多
+GLD,商品,fixed_presets.json,6,4,10,200,,counter,True,False,逆势、ADX 关、MA200、pivot 6、共振 4、去重 10、只做多
+SLV,商品,fixed_presets.json,5,3,10,200,,counter,True,False,逆势、ADX 关、MA200、pivot 5、共振 3、去重 10、只做多
+USO,商品,fixed_presets.json,3,4,10,100,25,aligned,True,False,顺势、ADX>25、MA100、pivot 3、共振 4、去重 10、只做多
+DBA,商品,fixed_presets.json,5,4,10,200,,off,False,False,滤波关、pivot 5、共振 4、去重 10
+GSG,商品,fixed_presets.json,6,3,10,200,,aligned,True,False,顺势、ADX 关、MA200、pivot 6、共振 3、去重 10、只做多
+USDJPY=X,外汇,无（外汇不做背离）,,,,,,,,不适用,
+AUDUSD=X,外汇,无（外汇不做背离）,,,,,,,,不适用,
+TLT,股票,fixed_presets.json,3,6,10,200,,counter,True,True,逆势、ADX 关、MA200、pivot 3、共振 6、去重 10、只做多
+EWJ,股票,fixed_presets.json,3,3,10,200,,counter,True,True,逆势、ADX 关、MA200、pivot 3、共振 3、去重 10、只做多

@@ -1,0 +1,35 @@
+{
+  "common_start": "2017-12-01",
+  "n_tickers": 13,
+  "corr_thresh": 0.2,
+  "applied": {
+    "union_days": 2344,
+    "union_off": 95,
+    "four_days": 2260,
+    "four_off": 94,
+    "extra_carry_days": [
+      "2018-02-19"
+    ],
+    "missing_from_union": [],
+    "extra_why": [
+      {
+        "date": "2018-02-19",
+        "在四资产日历": false,
+        "四资产当日applied": null,
+        "说明": "联合日历上的额外日（典型：美股休市但外汇有 bar，沿用上一个四资产日的已生效状态）"
+      }
+    ]
+  },
+  "check": {
+    "check_end": "2026-11-13",
+    "n_overlap": 4895,
+    "gate_rows": 4895,
+    "computed_rows_to_check_end": 5530,
+    "z_match": true,
+    "z_maxabs": 1.566981489009578e-09,
+    "s_match": true,
+    "signal_mismatches": 0,
+    "first": "2007-05-31",
+    "last": "2026-11-13"
+  }
+}

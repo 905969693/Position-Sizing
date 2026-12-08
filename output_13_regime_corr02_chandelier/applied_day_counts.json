@@ -1,0 +1,10 @@
+{
+  "union_days": 2346,
+  "union_off": 95,
+  "four_days": 2260,
+  "four_off": 94,
+  "extra_carry_days": [
+    "2018-02-19"
+  ],
+  "missing_from_union": []
+}
