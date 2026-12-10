@@ -5,9 +5,9 @@
 
 同一收盘的优先级：
 1. 先把隔夜盈亏记入 E
-2. 若当日有背离确认，覆盖一切：平掉，开 1 个背离单位，重设 10 根窗口
+2. 若当日有覆盖信号入场（背离确认或九转下一根），覆盖一切：平掉，开 1 个覆盖单位，重设该信号尖峰持有根数
 3. 否则若在背离持有期内且止损触发（仅第二层）：平掉，当根回到 CTA
-4. 否则若已过持有窗口（confirm+10 收盘）：回到 CTA
+4. 否则若已过该信号持有窗口（confirm+hold 收盘）：回到 CTA
 5. 否则若在 CTA 交易中且止损触发（仅第二层）：平掉，当根不再进场
 6. 否则若 CTA 压缩方向相对当前交易变了（含变空仓、反手、空仓变有方向）：
    平掉，若新方向非 0 则开 1 个单位
@@ -219,7 +219,7 @@ class Lot:
     shares: float  # 有符号：多为正，空为负
     fill_price: float
     fill_date: pd.Timestamp
-    source: str  # cta / div
+    source: str  # cta / div / nine
 
 
 @dataclass
@@ -230,9 +230,11 @@ class TickerState:
     source: str | None = None
     in_div: bool = False
     div_confirm_i: int | None = None
+    div_hold_bars: int | None = None  # 当前覆盖信号的尖峰持有根数；缺省回退 HOLD_BARS
+    div_label: str | None = None  # 底/顶背离或下跌/上涨九转
     cta_armed_dir: int = 0  # 止损后记住的方向；0 表示可按空仓→有方向进场
-    div_dir: int = 0  # 当前背离窗口的方向；离开背离时清掉
-    pending_div_reentry: bool = False  # regime 平掉背离仓后，方向允许时再开 1 个单位
+    div_dir: int = 0  # 当前覆盖窗口的方向；离开覆盖时清掉
+    pending_div_reentry: bool = False  # regime 平掉覆盖仓后，方向允许时再开 1 个单位
 
 
 def _flatten(state: TickerState, date, price: float, reason: str, closed: list) -> None:
@@ -355,6 +357,8 @@ def _return_to_cta(
 ) -> bool:
     state.in_div = False
     state.div_confirm_i = None
+    state.div_hold_bars = None
+    state.div_label = None
     state.div_dir = 0
     state.pending_div_reentry = False
     if cta_dir is None or int(cta_dir) == 0:
@@ -511,6 +515,22 @@ def simulate(
             cta_dir = int(cta) if np.isfinite(cta) else None
             div_raw = float(book["div"][i])
             div_sign = int(np.sign(div_raw)) if div_raw != 0.0 and np.isfinite(div_raw) else 0
+            ov_holds = book.get("override_hold")
+            ov_labels = book.get("override_label")
+            entry_hold = int(ov_holds[i]) if ov_holds is not None and int(ov_holds[i]) > 0 else int(HOLD_BARS)
+            entry_label = None
+            if ov_labels is not None and ov_labels[i] is not None:
+                entry_label = str(ov_labels[i])
+            def _override_hold_bars() -> int:
+                if st.div_hold_bars is not None and int(st.div_hold_bars) > 0:
+                    return int(st.div_hold_bars)
+                return int(HOLD_BARS)
+            def _override_source_key(label: str | None, fallback: str = "div") -> str:
+                if label and "九转" in str(label):
+                    return "nine"
+                if label and ("背离" in str(label)):
+                    return "div"
+                return fallback
             tradable = i >= book["first_tradable_i"]
             local_opened = []
             local_closed = []
@@ -539,19 +559,24 @@ def simulate(
             if not tradable:
                 action = "未就绪"
             elif div_sign != 0:
+                cover_reason = "九转覆盖" if (entry_label and "九转" in entry_label) else "背离覆盖"
+                open_reason = "九转开仓" if (entry_label and "九转" in entry_label) else "背离开仓"
+                src_key = _override_source_key(entry_label, "div")
                 if st.lots:
-                    _flatten(st, date, c, "背离覆盖", local_closed)
+                    _flatten(st, date, c, cover_reason, local_closed)
                 st.in_div = True
                 st.div_confirm_i = i
+                st.div_hold_bars = int(entry_hold)
+                st.div_label = entry_label
                 st.div_dir = int(div_sign)
                 st.pending_div_reentry = False
-                if _open_unit(st, date, c, div_sign, sleeve, n_value, "div", "背离开仓", local_opened, gate=gate, **_open_kw()):
-                    action = "背离开仓"
+                if _open_unit(st, date, c, div_sign, sleeve, n_value, src_key, open_reason, local_opened, gate=gate, **_open_kw()):
+                    action = open_reason
                 elif gate is not None and gate.get("last_block") == "开仓":
                     action = "regime拦开仓"
                 else:
-                    action = "背离确认但无法开仓"
-            elif st.in_div and st.div_confirm_i is not None and i <= st.div_confirm_i + HOLD_BARS - 1:
+                    action = "覆盖确认但无法开仓"
+            elif st.in_div and st.div_confirm_i is not None and i <= st.div_confirm_i + _override_hold_bars() - 1:
                 if use_stop and st.lots and _stop_hit_now():
                     _flatten(st, date, c, "背离持有期止损", local_closed)
                     action = "背离止损并回到CTA"
@@ -587,14 +612,16 @@ def simulate(
                     and st.div_dir != 0
                 ):
                     if _open_unit(
-                        st, date, c, st.div_dir, sleeve, n_value, "div", "背离开仓",
+                        st, date, c, st.div_dir, sleeve, n_value,
+                        _override_source_key(st.div_label, st.source or "div"),
+                        "九转开仓" if (st.div_label and "九转" in str(st.div_label)) else "背离开仓",
                         local_opened, gate=gate, **_open_kw(),
                     ):
                         st.pending_div_reentry = False
-                        action = "背离开仓"
+                        action = "九转开仓" if (st.div_label and "九转" in str(st.div_label)) else "背离开仓"
                     elif gate is not None and gate.get("last_block") == "开仓":
                         action = "regime拦开仓"
-            elif st.in_div and st.div_confirm_i is not None and i > st.div_confirm_i + HOLD_BARS - 1:
+            elif st.in_div and st.div_confirm_i is not None and i > st.div_confirm_i + _override_hold_bars() - 1:
                 if st.lots:
                     _flatten(st, date, c, "背离到期", local_closed)
                 action = "背离到期回到CTA"

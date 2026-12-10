@@ -1,7 +1,8 @@
 """本回测的写死参数。不要做网格或搜索。
 
-UNIT_RISK_PCT（每单位风险占袖子的比例）和 HOLD_BARS（背离持有根数）
-标成 HARD-CODED，改这两处即可，不要顺手改 0.5N / 4 单位 / 2N / 20 日 N。
+UNIT_RISK_PCT（每单位风险占袖子的比例）标成 HARD-CODED。
+HOLD_BARS 仅作尖峰持有缺失时的回退；覆盖持有跟 momo 尖峰根数。
+不要顺手改 0.5N / 4 单位 / 2N / 20 日 N。
 """
 import os
 from pathlib import Path
@@ -17,7 +18,7 @@ CTA_ROOT = Path(os.environ.get("CTA_ROOT", "/workspace/cta"))
 # HARD-CODED，方便改
 # ---------------------------------------------------------------------------
 UNIT_RISK_PCT = 0.01  # HARD-CODED：每单位风险 = 该 ticker 当日袖子的 1%
-HOLD_BARS = 10        # HARD-CODED：背离确认日为第 1 根，持有 confirm..confirm+9 共 10 根
+HOLD_BARS = 10        # 回退：覆盖信号尖峰持有缺失时用；正常跟 momo _peak_horizon
 
 # ---------------------------------------------------------------------------
 # 其余按已拍板规则写死，不做搜索
@@ -49,22 +50,19 @@ COST = 0.0
 ROLLING_SHARPE_WINDOW = 360  # 组合日历上滚动夏普（日收益，252 年化）
 SPY_BENCHMARK = "SPY"
 
-# 名单锁定。分组规则覆盖看板里保存的 long_only，不改 extras 文件。
-STOCKS = ("SPY", "KBE", "LQD", "EWY")          # 背离只做底（只开多）
-COMMODITIES = ("GLD", "SLV", "USO", "DBA", "GSG")  # 背离顶底都做
-FX = ("USDJPY=X", "AUDUSD=X")                  # 只走 CTA 动量，背离永不覆盖
+# 名单锁定。信号方向的 long_only 跟保存预设（momo），不再按分组强制覆盖。
+STOCKS = ("SPY", "KBE", "LQD", "EWY")
+COMMODITIES = ("GLD", "SLV", "USO", "DBA", "GSG")
+FX = ("USDJPY=X", "AUDUSD=X")  # 有保存预设则可被背离/九转覆盖；AUDUSD 无预设则只走 CTA
 TICKERS = STOCKS + COMMODITIES + FX
 GROUP = {}
 GROUP.update({t: "股票" for t in STOCKS})
 GROUP.update({t: "商品" for t in COMMODITIES})
 GROUP.update({t: "外汇" for t in FX})
 
-# 背离方向覆盖：股票强制只做底；商品强制双边。即使保存预设里的 long_only 相反也要覆盖。
-# EWY、KBE 保存/预设为 long_only False，这里仍只做底。
-# GLD/SLV/USO/DBA 保存为 long_only True，这里仍顶底都做。
+# 保留旧字典供 13/14 研究脚本对照；实施版 L2 信号方向不再读取它。
 DIVERGENCE_LONG_ONLY = {t: True for t in STOCKS}
 DIVERGENCE_LONG_ONLY.update({t: False for t in COMMODITIES})
-# 外汇不生成背离事件，不读 long_only。
 
 # 14 标的名单（VY 2026-12-01）：均归为股票，背离只做底。
 # 决策顺序 = 原 11 个（TICKERS）之后追加 TLT、ASHR、EWJ。不要插到股票组中间。
