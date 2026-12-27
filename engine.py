@@ -461,12 +461,27 @@ def simulate(
 
         applied_off = False
         if regime is not None:
-            applied_map = regime["applied_union"]
-            if date in applied_map.index:
-                applied_off = bool(applied_map.loc[date])
-            elif len(applied_map):
-                prev = applied_map.loc[applied_map.index <= date]
+            # signal_union：未移位的收盘信号（t 收盘确认→t 收盘平多→t+1 无多头收益，无双倍滞后）；
+            # applied_union：保留给旧 corr02 研究脚本向后兼容。
+            signal_map = regime.get("signal_union")
+            if signal_map is None:
+                signal_map = regime["applied_union"]
+            if date in signal_map.index:
+                applied_off = bool(signal_map.loc[date])
+            elif len(signal_map):
+                prev = signal_map.loc[signal_map.index <= date]
                 applied_off = bool(prev.iloc[-1]) if len(prev) else False
+
+        long_risk_set = (
+            set(regime["long_risk"])
+            if (regime is not None and regime.get("long_risk") is not None)
+            else None
+        )
+        short_risk_set = (
+            set(regime.get("short_risk") or ())
+            if (regime is not None and long_risk_set is not None)
+            else set()
+        )
 
         # (2)-(7) 用同一份已记账的 E 决策。成本为 0，成交不改 E。
         # 决策顺序与 names / TICKERS 一致。
@@ -539,15 +554,22 @@ def simulate(
             forbid = 0
             gate = None
             if regime is not None:
-                series = regime["corr_lookup"].get(name)
-                if series is not None and date in series.index:
-                    corr_today = series.loc[date]
-                    if isinstance(corr_today, pd.Series):
-                        corr_today = corr_today.iloc[-1]
-                    corr_today = float(corr_today) if np.isfinite(corr_today) else np.nan
-                thresh = float(regime.get("corr_thresh", 0.0))
-                if applied_off:
-                    forbid = forbidden_direction(corr_today, thresh)
+                if long_risk_set is not None:
+                    if applied_off:
+                        if name in long_risk_set:
+                            forbid = 1
+                        elif name in short_risk_set:
+                            forbid = -1
+                else:
+                    series = regime.get("corr_lookup", {}).get(name)
+                    if series is not None and date in series.index:
+                        corr_today = series.loc[date]
+                        if isinstance(corr_today, pd.Series):
+                            corr_today = corr_today.iloc[-1]
+                        corr_today = float(corr_today) if np.isfinite(corr_today) else np.nan
+                    thresh = float(regime.get("corr_thresh", 0.0))
+                    if applied_off:
+                        forbid = forbidden_direction(corr_today, thresh)
                 gate = {
                     "forbidden_dir": forbid,
                     "blocked": blocked_all,
@@ -573,6 +595,7 @@ def simulate(
                 if _open_unit(st, date, c, div_sign, sleeve, n_value, src_key, open_reason, local_opened, gate=gate, **_open_kw()):
                     action = open_reason
                 elif gate is not None and gate.get("last_block") == "开仓":
+                    st.pending_div_reentry = True
                     action = "regime拦开仓"
                 else:
                     action = "覆盖确认但无法开仓"

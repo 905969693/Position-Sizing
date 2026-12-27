@@ -11,8 +11,24 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 OUTPUT_DIR = ROOT / "output"
+
+
+def _resolve_cta_root() -> Path:
+    env = os.environ.get("CTA_ROOT")
+    if env:
+        return Path(env)
+    for candidate in (
+        ROOT.parent / "momo-mean_reversion",
+        ROOT.parent / "cta",
+        Path("/workspace/cta"),
+    ):
+        if (candidate / "cta").is_dir():
+            return candidate
+    return Path("/workspace/cta")
+
+
 # 本地可设环境变量 CTA_ROOT、TRADINGVIEW_CACHE（后者由 cta.config 读取，若需可在 cta 侧重定向）
-CTA_ROOT = Path(os.environ.get("CTA_ROOT", "/workspace/cta"))
+CTA_ROOT = _resolve_cta_root()
 
 # ---------------------------------------------------------------------------
 # HARD-CODED，方便改
@@ -50,15 +66,26 @@ COST = 0.0
 ROLLING_SHARPE_WINDOW = 360  # 组合日历上滚动夏普（日收益，252 年化）
 SPY_BENCHMARK = "SPY"
 
-# 名单锁定。信号方向的 long_only 跟保存预设（momo），不再按分组强制覆盖。
+# 名单锁定。股票/商品信号方向的 long_only 跟保存预设（momo）；外汇只做 CTA 动量，永不覆盖。
 STOCKS = ("SPY", "KBE", "LQD", "EWY")
 COMMODITIES = ("GLD", "SLV", "USO", "DBA", "GSG")
-FX = ("USDJPY=X", "AUDUSD=X")  # 有保存预设则可被背离/九转覆盖；AUDUSD 无预设则只走 CTA
+FX = ("USDJPY=X", "AUDUSD=X")  # 外汇只走 CTA 动量，背离/九转永不覆盖
 TICKERS = STOCKS + COMMODITIES + FX
 GROUP = {}
 GROUP.update({t: "股票" for t in STOCKS})
 GROUP.update({t: "商品" for t in COMMODITIES})
 GROUP.update({t: "外汇" for t in FX})
+
+
+def is_fx_ticker(ticker: str) -> bool:
+    """外汇只走 CTA 动量：在 FX 名单、分组为外汇，或代码以 =X/_X 结尾均视为外汇。"""
+    upper = str(ticker).upper()
+    return (
+        ticker in FX
+        or GROUP.get(ticker) == "外汇"
+        or upper.endswith("=X")
+        or upper.endswith("_X")
+    )
 
 # 保留旧字典供 13/14 研究脚本对照；实施版 L2 信号方向不再读取它。
 DIVERGENCE_LONG_ONLY = {t: True for t in STOCKS}

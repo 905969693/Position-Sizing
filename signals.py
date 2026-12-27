@@ -29,6 +29,7 @@ from parameters import (
     STOCKS,
     COMMODITIES,
     TICKERS,
+    is_fx_ticker,
 )
 
 if str(CTA_ROOT) not in sys.path:
@@ -76,7 +77,9 @@ def load_saved_preset(ticker: str) -> dict | None:
 
 
 def preset_for(ticker: str) -> dict | None:
-    """读看板保存预设，保留其 long_only。外汇若有保存预设也可用。"""
+    """读看板保存预设，保留其 long_only。外汇只做动量，始终返回 None。"""
+    if is_fx_ticker(ticker):
+        return None
     preset = load_saved_preset(ticker)
     if preset is None:
         return None
@@ -86,15 +89,15 @@ def preset_for(ticker: str) -> dict | None:
 
 
 def require_presets(tickers=None) -> dict:
-    """股票和商品必须有预设；缺了就停。外汇缺预设则只走 CTA。"""
+    """股票和商品必须有预设；缺了就停。外汇只走 CTA 动量，跳过预设。"""
     names = list(tickers) if tickers is not None else list(TICKERS)
     presets = {}
     missing = []
     for ticker in names:
+        if is_fx_ticker(ticker):
+            continue
         preset = preset_for(ticker)
         if preset is None:
-            if ticker in FX:
-                continue
             missing.append(ticker)
         else:
             presets[ticker] = preset
