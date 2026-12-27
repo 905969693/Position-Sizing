@@ -78,7 +78,7 @@ def clip_books(books, end=SAMPLE_END) -> dict:
         b = dict(book)
         b["daily"] = book["daily"].loc[:end]
         b["index"] = b["daily"].index
-        for key in ("open", "high", "low", "close", "n", "cta", "div", "forecast"):
+        for key in ("open", "high", "low", "close", "n", "cta", "div", "forecast", "override_hold", "override_label", "momo_weight", "momo_source"):
             b[key] = book[key][:n]
         b["n_bars"] = n
         b["loc"] = {pd.Timestamp(ts): i for i, ts in enumerate(b["index"])}

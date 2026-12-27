@@ -75,7 +75,7 @@ def warmup_table(books: dict, tickers=None) -> pd.DataFrame:
                 "可交易起始": first.date().isoformat(),
                 "可交易根数": books[t]["n_bars"] - books[t]["first_tradable_i"],
                 "保存的long_only": books[t]["saved_long_only"],
-                "覆盖后long_only": books[t]["forced_long_only"],
+                "实际long_only": books[t]["forced_long_only"],
                 "共同样本时是否已就绪": first <= pd.Timestamp(common),
             }
         )
@@ -358,7 +358,7 @@ def main(
             "第二层组合（全部日期）单位 1 与后加单位的累计美元盈亏，按真实成交归因",
         )
 
-    # 预设覆盖说明
+    # 预设与 momo 主方法（long_only 跟保存预设，不再按分组强制覆盖）
     preset_rows = []
     for t in names:
         p = books[t]["preset"]
@@ -367,7 +367,7 @@ def main(
                 {
                     "标的": t,
                     "分组": GROUP[t],
-                    "预设来源": "无（外汇不做背离）",
+                    "预设来源": "无（只走 CTA）",
                     "pivot_order": "",
                     "min_count": "",
                     "dedup_bars": "",
@@ -375,7 +375,9 @@ def main(
                     "adx_th": "",
                     "mode": "",
                     "保存的long_only": books[t]["saved_long_only"],
-                    "覆盖后long_only": "不适用",
+                    "实际long_only": "不适用",
+                    "主方法": "",
+                    "summary": "",
                 }
             )
             continue
@@ -391,7 +393,8 @@ def main(
                 "adx_th": p["adx_th"],
                 "mode": p["mode"],
                 "保存的long_only": books[t]["saved_long_only"],
-                "覆盖后long_only": p["long_only"],
+                "实际long_only": p["long_only"],
+                "主方法": books[t].get("method_summary") or "",
                 "summary": p.get("summary", ""),
             }
         )
@@ -459,7 +462,8 @@ def main(
     lines.append("")
     lines.append(f"- 主样本起点（全部 {len(names)} 个可交易）：{common_s}。第一层当日权益 {e1:,.2f}，第二层 {e2:,.2f}。")
     lines.append(f"- 扩展样本起点（最早可交易）：{early_s}。当时尚未可交易：{missing_txt}。两套样本不可直接相比。")
-    lines.append(f"- HARD-CODED：UNIT_RISK_PCT={UNIT_RISK_PCT}，HOLD_BARS={HOLD_BARS}。")
+    lines.append(f"- HARD-CODED：UNIT_RISK_PCT={UNIT_RISK_PCT}。覆盖持有跟 momo 尖峰根数；HOLD_BARS={HOLD_BARS} 仅作回退。")
+    lines.append("- 信号方向 6 条跟随 momo primary_switch_position（背离/九转主方法、保存预设 long_only、尖峰持有）。")
     if net_scale is not None:
         lines.append(f"- 净仓位上限 SCALE_CAP={net_scale}（决策后若 |净名义|>E，所有股数乘以 E/|净名义|，只缩小不放大）。")
     if regime is not None:
